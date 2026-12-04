@@ -39,7 +39,6 @@ carelog-xor/
   .env.example        ← template konfigurasi lingkungan
   .gitignore          ← daftar file yang dikecualikan dari repository
   README.md           ← dokumentasi proyek
-  screenshots/        ← dokumentasi hasil pengujian
   templates/
     base.html         ← template dasar HTML
     index.html        ← halaman daftar dan form tambah catatan
@@ -105,7 +104,7 @@ USE carelog_xor;
 SELECT id, kode, HEX(nonce) AS nonce_hex, HEX(ciphertext) AS ciphertext_hex FROM catatan;
 ```
 
-Hasil query menampilkan ciphertext dalam format hexadecimal. Keberhasilan enkripsi dan dekripsi juga diperiksa melalui pengujian fungsi kriptografi. Dokumentasi hasil pengujian tersedia di folder screenshots/.
+Hasil query menampilkan ciphertext dalam format hexadecimal. Keberhasilan enkripsi dan dekripsi juga diperiksa melalui pengujian fungsi kriptografi. 
 
 ## Uji Fungsi Kriptografi
 
