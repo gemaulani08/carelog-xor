@@ -133,6 +133,6 @@ Skrip ini membaca `XOR_KEY` dari file `.env` lokal, mengenkripsi 3 catatan conto
 
 ## Batasan dan Kesimpulan
 
-Aplikasi ini merupakan demonstrasi akademik yang berjalan secara lokal tanpa autentikasi pengguna. Implementasi Stream XOR pada proyek ini tidak dilengkapi autentikasi ciphertext, sehingga manipulasi data tidak selalu dapat terdeteksi. Untuk sistem produksi yang menangani data sensitif, disarankan menggunakan algoritma AEAD standar seperti AES-GCM atau ChaCha20-Poly1305 yang menyediakan kerahasiaan sekaligus integritas data.
+Aplikasi CareLog XOR dibuat sebagai simulasi pembelajaran dengan menggunakan data fiktif. Aplikasi ini masih memiliki keterbatasan dalam hal keamanan dan autentikasi pengguna, serta belum dilengkapi dengan pemeriksaan integritas data terenkripsi. Oleh karena itu, aplikasi ini tidak digunakan untuk menyimpan data perawatan yang sebenarnya.
 
-Melalui simulasi ini, konsep CRUD berbasis MySQL dan enkripsi simetris Stream XOR dapat dipelajari dan didemonstrasikan dalam satu aplikasi yang terintegrasi.
+Melalui aplikasi ini, dapat diketahui bahwa kriptografi simetris Stream XOR dapat diterapkan pada proses CRUD menggunakan database MySQL. Catatan dienkripsi sebelum disimpan ke database dan didekripsi kembali menggunakan kunci yang sama agar dapat dibaca oleh pengguna.
