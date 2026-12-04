@@ -6,7 +6,7 @@ CareLog XOR adalah aplikasi simulasi pencatatan perawatan lansia berbasis web un
 
 ## Cara Kerja Aplikasi
 
-Setiap operasi CRUD melibatkan proses kriptografi sebagai berikut:
+Penerapan kriptografi dalam proses CRUD pada aplikasi ini adalah sebagai berikut:
 
 - **Create:** catatan dienkripsi dengan Stream XOR sebelum disimpan ke database melalui perintah INSERT.
 - **Read:** ciphertext dan nonce diambil dari database, lalu didekripsi untuk ditampilkan sebagai plaintext. Ciphertext juga ditampilkan dalam format hexadecimal sebagai bukti enkripsi.
@@ -15,7 +15,7 @@ Setiap operasi CRUD melibatkan proses kriptografi sebagai berikut:
 
 ## Algoritma Stream XOR
 
-Stream XOR menggunakan rumus:
+Stream XOR menggunakan operasi XOR untuk enkripsi dan dekripsi. P adalah plaintext, C adalah ciphertext, dan K adalah keystream. Rumusnya sebagai berikut:
 
 ```
 C = P XOR K  (enkripsi)
@@ -105,7 +105,7 @@ USE carelog_xor;
 SELECT id, kode, HEX(nonce) AS nonce_hex, HEX(ciphertext) AS ciphertext_hex FROM catatan;
 ```
 
-Hasil kolom `ciphertext_hex` menampilkan karakter acak, bukan teks asli — ini membuktikan enkripsi berjalan dengan benar. Screenshot hasil pengujian tersimpan di folder `screenshots/`.
+Hasil query menampilkan ciphertext dalam format hexadecimal. Keberhasilan enkripsi dan dekripsi juga diperiksa melalui pengujian fungsi kriptografi. Dokumentasi hasil pengujian tersedia di folder screenshots/.
 
 ## Uji Fungsi Kriptografi
 
