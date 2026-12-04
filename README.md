@@ -1,123 +1,138 @@
 # CareLog XOR
 
 ## Deskripsi
-CareLog XOR adalah aplikasi simulasi pencatatan perawatan lansia berbasis web untuk Tugas Sesi 6: Implementasi Kriptografi. Aplikasi menggunakan data fiktif, Python, Flask, MySQL, dan kriptografi simetris Stream XOR. Tujuannya menunjukkan proses CRUD serta perbedaan plaintext dan ciphertext.
 
-## Cara kerja
-- Create: catatan UTF-8 dienkripsi sebelum INSERT ke database.
-- Read: ciphertext dan nonce diambil dari database, lalu didekripsi untuk ditampilkan. Ciphertext juga ditampilkan dalam format hexadecimal.
-- Update: catatan baru dienkripsi dengan nonce baru sebelum UPDATE.
-- Delete: baris dihapus berdasarkan ID.
+CareLog XOR adalah aplikasi simulasi pencatatan perawatan lansia berbasis web untuk Tugas Sesi 6: Implementasi Kriptografi. Aplikasi menggunakan data fiktif, Python, Flask, MySQL, dan kriptografi simetris Stream XOR. Tujuannya adalah menunjukkan proses CRUD serta perbedaan antara plaintext dan ciphertext dalam penyimpanan data.
 
-Stream XOR menggunakan rumus C = P XOR K dan P = C XOR K. K di sini adalah keystream, bukan langsung kunci rahasia. Program membentuk keystream dari HMAC-SHA256 dengan kunci rahasia 32 byte, nonce acak 16 byte, dan counter 8 byte. Setiap blok menghasilkan 32 byte keystream. Nonce disimpan bersama ciphertext, sedangkan kunci rahasia disimpan dalam .env. Kode penghuni tidak dienkripsi. Query menggunakan parameter untuk menghindari penggabungan input pengguna ke SQL.
+## Cara Kerja Aplikasi
 
-## Struktur proyek
+Setiap operasi CRUD melibatkan proses kriptografi sebagai berikut:
+
+- **Create:** catatan dienkripsi dengan Stream XOR sebelum disimpan ke database melalui perintah INSERT.
+- **Read:** ciphertext dan nonce diambil dari database, lalu didekripsi untuk ditampilkan sebagai plaintext. Ciphertext juga ditampilkan dalam format hexadecimal sebagai bukti enkripsi.
+- **Update:** catatan yang diperbarui dienkripsi ulang dengan nonce baru sebelum dijalankan perintah UPDATE.
+- **Delete:** baris dihapus dari database berdasarkan ID.
+
+## Algoritma Stream XOR
+
+Stream XOR menggunakan rumus:
+
+```
+C = P XOR K  (enkripsi)
+P = C XOR K  (dekripsi)
+```
+
+`K` di sini adalah keystream, bukan kunci rahasia secara langsung. Keystream dibentuk dari HMAC-SHA256 dengan masukan: kunci rahasia 32 byte, nonce acak 16 byte, dan counter 8 byte. Setiap blok menghasilkan 32 byte keystream.
+
+Nonce disimpan bersama ciphertext di database, sedangkan kunci rahasia disimpan dalam file `.env` yang tidak dipublikasikan. Kode penghuni tidak dienkripsi. Query database menggunakan parameter terpisah untuk mencegah SQL injection.
+
+## Struktur Proyek
+
 ```text
 carelog-xor/
   app.py              ← aplikasi Flask (routing CRUD, koneksi MySQL)
-  crypto.py           ← algoritma Stream XOR (encrypt/decrypt)
-  database.sql        ← skema MySQL (tanpa data, aman di-commit)
-  requirements.txt    ← daftar paket Python
-  seed_sample.py      ← skrip sisipkan data contoh (tidak di-commit)
+  crypto.py           ← implementasi algoritma Stream XOR
+  database.sql        ← skema database MySQL (tanpa data)
+  requirements.txt    ← daftar paket Python yang dibutuhkan
+  seed_sample.py      ← skrip untuk menyisipkan data contoh
   test_crypto.py      ← 3 unit test fungsi kriptografi
-  .env.example        ← template konfigurasi (aman di-commit)
-  .env                ← konfigurasi aktif dengan kunci rahasia (JANGAN di-commit)
-  .gitignore
-  README.md
-  screenshots/        ← folder dokumentasi pengujian
+  .env.example        ← template konfigurasi lingkungan
+  .gitignore          ← daftar file yang dikecualikan dari repository
+  README.md           ← dokumentasi proyek
+  screenshots/        ← dokumentasi hasil pengujian
   templates/
-    base.html
-    index.html
-    edit.html
+    base.html         ← template dasar HTML
+    index.html        ← halaman daftar dan form tambah catatan
+    edit.html         ← halaman form ubah catatan
 ```
 
-## Panduan menjalankan di Windows
-1. Instal **Python 3.10+** (https://www.python.org/downloads/) dan **MySQL Community Server 8** (https://dev.mysql.com/downloads/installer/). Aktifkan opsi "Add Python to PATH" saat instalasi Python.
-2. Ekstrak ZIP dan buka folder `carelog-xor` di terminal (PowerShell atau Command Prompt).
-3. Import skema database — jalankan di PowerShell (ganti `PASSWORD` dengan password root MySQL Anda):
-```powershell
-Get-Content database.sql | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p
-```
-Atau buka MySQL Workbench → `File > Open SQL Script` → pilih `database.sql` → klik Execute (⚡).
-4. Buat virtual environment, install paket, dan buat file `.env`:
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
-```
-5. Generate kunci acak (jalankan sekali, salin 2 baris outputnya):
-```powershell
-.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32)); print(secrets.token_hex(32))"
-```
-6. Buka `.env` dan isi nilainya:
-```
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=password_mysql_anda
-XOR_KEY=baris_pertama_output_langkah_5
-FLASK_SECRET=baris_kedua_output_langkah_5
-```
-> ⚠️ Jangan ubah `XOR_KEY` setelah ada data di database — data lama tidak bisa didekripsi dengan kunci berbeda.
+## Panduan Menjalankan di Windows
+
+1. Instal **Python 3.10+** ([python.org/downloads](https://www.python.org/downloads/)) dan **MySQL Community Server 8** ([dev.mysql.com/downloads/installer](https://dev.mysql.com/downloads/installer/)). Aktifkan opsi "Add Python to PATH" saat instalasi Python.
+
+2. Ekstrak proyek dan buka folder `carelog-xor` di terminal (PowerShell).
+
+3. Import skema database melalui MySQL Workbench: `File > Open SQL Script` → pilih `database.sql` → klik Execute (⚡). Atau jalankan perintah berikut di PowerShell:
+   ```powershell
+   Get-Content database.sql | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p
+   ```
+
+4. Buat virtual environment dan instal paket:
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   Copy-Item .env.example .env
+   ```
+
+5. Generate kunci acak — jalankan perintah berikut dan salin dua baris outputnya:
+   ```powershell
+   .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32)); print(secrets.token_hex(32))"
+   ```
+
+6. Buka file `.env` dan isi seluruh nilainya:
+   ```
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_USER=root
+   DB_PASSWORD=password_mysql_anda
+   XOR_KEY=baris_pertama_output_langkah_5
+   FLASK_SECRET=baris_kedua_output_langkah_5
+   ```
+   > ⚠️ Jangan mengubah `XOR_KEY` setelah ada data tersimpan di database. Data yang sudah dienkripsi tidak dapat didekripsi menggunakan kunci yang berbeda.
+
 7. Jalankan aplikasi:
-```powershell
-.\.venv\Scripts\python.exe app.py
-```
+   ```powershell
+   .\.venv\Scripts\python.exe app.py
+   ```
+
 8. Buka **http://127.0.0.1:5000** di browser. Hentikan aplikasi dengan `Ctrl+C`.
 
-## Simulasi pengujian CRUD
-| Operasi | Langkah | Hasil yang diharapkan |
-|---|---|---|
-| Create | Tambah P001 dengan catatan Makan pagi habis. | Baris baru dan ciphertext muncul |
-| Read | Buka halaman utama | Catatan asli terbaca |
-| Update | Edit menjadi Makan pagi setengah porsi. | Catatan dan ciphertext berubah |
-| Delete | Klik Hapus dan konfirmasi | Baris hilang |
+## Pengujian CRUD
 
-Untuk membuktikan data tidak tersimpan sebagai plaintext, jalankan SQL berikut setelah Create dan sebelum Delete:
+Berikut hasil pengujian yang telah dilakukan:
+
+| Operasi | Langkah Pengujian | Hasil |
+|---|---|---|
+| Create | Tambah kode `P001` dengan catatan `Makan pagi habis.` | Baris baru muncul beserta ciphertext dalam format hex |
+| Read | Buka halaman utama | Catatan asli terbaca sebagai plaintext hasil dekripsi |
+| Update | Edit catatan menjadi `Makan pagi setengah porsi.` | Catatan dan ciphertext berubah (nonce baru dibuat) |
+| Delete | Klik Hapus dan konfirmasi | Baris berhasil dihapus dari database |
+
+Untuk memverifikasi bahwa data tidak tersimpan sebagai plaintext, jalankan query berikut di MySQL Workbench atau terminal setelah operasi Create:
+
 ```sql
 USE carelog_xor;
 SELECT id, kode, HEX(nonce) AS nonce_hex, HEX(ciphertext) AS ciphertext_hex FROM catatan;
 ```
-Ambil screenshot aplikasi dan hasil query SQL, simpan di folder `screenshots/` sebagai bukti praktik.
 
-Untuk mengekspor ulang skema database (PowerShell, Windows):
-```powershell
-& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe" -u root -p --no-data --databases carelog_xor --result-file=database.sql
-```
-Jangan membagikan data pasien asli atau file `.env`. Dump skema kosong sudah cukup untuk membuat ulang struktur database.
+Hasil kolom `ciphertext_hex` menampilkan karakter acak, bukan teks asli — ini membuktikan enkripsi berjalan dengan benar. Screenshot hasil pengujian tersimpan di folder `screenshots/`.
 
-## Membuat ulang data contoh
-Setelah setup `.env` selesai, dosen atau penguji dapat menyisipkan 3 baris data fiktif dengan kunci enkripsi milik sendiri:
-```powershell
-.\.venv\Scripts\python.exe seed_sample.py
-```
-Skrip ini membaca `XOR_KEY` dari `.env` lokal, mengenkripsi 3 catatan contoh, lalu memasukkannya ke database. Data yang dihasilkan hanya dapat didekripsi dengan kunci yang sama di `.env` lokal — bukan kunci milik pembuat proyek.
+## Uji Fungsi Kriptografi
 
-## Uji fungsi kriptografi
+Tiga unit test tersedia untuk memverifikasi fungsi kriptografi tanpa memerlukan koneksi MySQL:
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest -v
 ```
-Tiga tes mencakup enkripsi/dekripsi teks UTF-8, nonce berbeda, dan sifat reversibel XOR. Tes ini tidak menggantikan pengujian CRUD dengan server MySQL.
 
-## Unggah ke GitHub
-1. Buat repository baru bernama `carelog-xor` di https://github.com/new (pilih **Public**, jangan centang "Add README").
-2. Di PowerShell dalam folder proyek:
+| Test | Yang Diuji |
+|---|---|
+| `test_roundtrip` | Enkripsi lalu dekripsi menghasilkan teks asli kembali |
+| `test_nonce` | Teks yang sama menghasilkan ciphertext berbeda karena nonce acak |
+| `test_xor` | Sifat reversibel XOR: `XOR(XOR(data)) == data` |
+
+## Data Contoh
+
+Setelah konfigurasi `.env` selesai, jalankan perintah berikut untuk menyisipkan 3 baris data fiktif ke database:
+
 ```powershell
-git init
-git add .
-git commit -m "Implementasi CRUD MySQL dengan Stream XOR"
-git branch -M main
-git remote add origin https://github.com/USERNAME/carelog-xor.git
-git push -u origin main
+.\.venv\Scripts\python.exe seed_sample.py
 ```
-Ganti `USERNAME` dengan akun GitHub Anda sendiri.
 
-File yang **tidak** akan ikut ter-commit (sudah diatur di `.gitignore`):
-- `.env` — berisi kunci rahasia dan password
-- `.venv/` — virtual environment Python
-- `__pycache__/` — cache bytecode Python
+Skrip ini membaca `XOR_KEY` dari file `.env` lokal, mengenkripsi 3 catatan contoh, dan menyimpannya ke database. Data hanya dapat didekripsi menggunakan kunci yang sama.
 
-File yang **aman** dan **harus** di-commit: semua file `.py`, `templates/`, `database.sql`, `requirements.txt`, `.env.example`, `README.md`, `screenshots/`.
+## Batasan dan Kesimpulan
 
-## Batasan dan kesimpulan
-Aplikasi adalah demonstrasi akademik lokal tanpa autentikasi pengguna. Stream XOR di sini tidak memiliki autentikasi ciphertext; manipulasi data tidak selalu terdeteksi. Untuk sistem nyata gunakan algoritma AEAD standar seperti AES-GCM atau ChaCha20-Poly1305, pengelolaan kunci dan kontrol akses yang tepat. Jangan gunakan aplikasi ini untuk data medis nyata. Dengan simulasi ini, CRUD dan konsep enkripsi simetris dapat dipelajari dalam satu aplikasi.
+Aplikasi ini merupakan demonstrasi akademik yang berjalan secara lokal tanpa autentikasi pengguna. Implementasi Stream XOR pada proyek ini tidak dilengkapi autentikasi ciphertext, sehingga manipulasi data tidak selalu dapat terdeteksi. Untuk sistem produksi yang menangani data sensitif, disarankan menggunakan algoritma AEAD standar seperti AES-GCM atau ChaCha20-Poly1305 yang menyediakan kerahasiaan sekaligus integritas data.
+
+Melalui simulasi ini, konsep CRUD berbasis MySQL dan enkripsi simetris Stream XOR dapat dipelajari dan didemonstrasikan dalam satu aplikasi yang terintegrasi.
